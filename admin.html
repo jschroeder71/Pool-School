@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Pool School — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0A1628;--navy2:#0F2E4A;--blue:#1A6FD4;--cyan:#00C8E8;--teal:#00A896;
+  --green:#27C27B;--amber:#F5A623;--red:#E8445A;--ltblue:#E0EAF8;--ltgreen:#E0F5EC;
+  --ltamber:#FEF5E4;--ltred:#FDEAED;--ltgray:#F4F7FB;--midgray:#DDE5EF;
+  --dkgray:#6B84A3;--text:#1A2840;--white:#fff;
+  --r:14px;--shadow:0 4px 24px rgba(10,22,40,.13);
+}
+body{font-family:'Mulish',sans-serif;background:var(--ltgray);color:var(--text);min-height:100svh}
+/* TOPBAR */
+.topbar{background:var(--navy);padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:2px solid var(--cyan)}
+.topbar-logo{height:32px;object-fit:contain}
+.topbar-title{color:#A0C4D8;font-family:'Syne',sans-serif;font-size:14px;font-weight:600;letter-spacing:.06em}
+.topbar-right{display:flex;gap:8px;align-items:center}
+/* VIEWS */
+.view{display:none;min-height:calc(100svh - 56px)}
+.view.active{display:block}
+/* LIST VIEW */
+.list-header{background:var(--navy2);padding:16px;display:flex;align-items:center;gap:10px}
+.search-box{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(0,200,232,.2);border-radius:10px;padding:10px 14px;color:#fff;font-size:15px;font-family:'Mulish',sans-serif;outline:none}
+.search-box::placeholder{color:var(--dkgray)}
+.add-btn{width:44px;height:44px;border-radius:12px;background:var(--cyan);border:none;color:var(--navy);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.student-list{padding:12px}
+.student-card{background:var(--white);border-radius:var(--r);margin-bottom:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 2px 8px rgba(10,22,40,.07);border:1px solid var(--midgray);transition:box-shadow .15s}
+.student-card:active{box-shadow:var(--shadow)}
+.avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.card-body{flex:1;min-width:0}
+.card-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:12px;color:var(--dkgray);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-chips{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.03em}
+.chip-cyan{background:#E0F8FD;color:#007A8C}
+.chip-blue{background:#E0EAF8;color:#1A4F9A}
+.chip-green{background:#E0F5EC;color:#156B44}
+.chip-gray{background:var(--ltgray);color:var(--dkgray)}
+.empty-state{text-align:center;padding:60px 24px;color:var(--dkgray)}
+.empty-icon{font-size:52px;margin-bottom:12px}
+.empty-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px}
+/* DETAIL VIEW */
+.detail-header{background:var(--navy);padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--cyan)}
+.back-btn{background:rgba(255,255,255,.08);border:none;color:#fff;width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.detail-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr-btn{padding:8px 14px;border-radius:10px;border:none;cursor:pointer;font-family:'Mulish',sans-serif;font-size:13px;font-weight:700;white-space:nowrap}
+.hdr-btn-pdf{background:var(--cyan);color:var(--navy)}
+.hdr-btn-link{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+/* TABS */
+.tabs{display:flex;background:var(--navy2);border-bottom:2px solid rgba(0,200,232,.2);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:60px;padding:11px 6px;text-align:center;font-size:11px;font-weight:700;color:var(--dkgray);cursor:pointer;border-bottom:3px solid transparent;letter-spacing:.03em;white-space:nowrap}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.tab-content{display:none;padding:14px}
+.tab-content.active{display:block}
+/* FORMS */
+.section-card{background:var(--white);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(10,22,40,.06);border:1px solid var(--midgray)}
+.section-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:4px;height:16px;background:var(--cyan);border-radius:2px;display:inline-block}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field-grid.full{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:700;color:var(--dkgray);letter-spacing:.04em;text-transform:uppercase}
+.field input,.field select,.field textarea{padding:10px 12px;border:1.5px solid var(--midgray);border-radius:10px;font-size:14px;font-family:'Mulish',sans-serif;color:var(--text);background:var(--white);outline:none;transition:border-color .15s;width:100%}
+.field textarea{resize:vertical;min-height:72px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan)}
+.save-btn{width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:'Mulish',sans-serif;cursor:pointer;margin-top:4px;transition:background .15s}
+.save-btn:active{background:var(--navy2)}
+/* EQUIPMENT ITEMS */
+.equip-item{background:var(--white);border-radius:var(--r);margin-bottom:10px;border:1px solid var(--midgray);overflow:hidden;box-shadow:0 2px 8px rgba(10,22,40,.06)}
+.equip-item-hdr{padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.equip-icon{width:38px;height:38px;border-radius:10px;background:var(--ltblue);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.equip-item-body{flex:1;min-width:0}
+.equip-item-type{font-weight:700;font-size:14px}
+.equip-item-sub{font-size:12px;color:var(--dkgray);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.equip-chevron{color:var(--dkgray);font-size:12px;transition:transform .2s}
+.equip-chevron.open{transform:rotate(180deg)}
+.equip-detail{display:none;padding:0 14px 14px;border-top:1px solid var(--midgray)}
+.equip-detail.open{display:block}
+.photo-row{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.photo-row::-webkit-scrollbar{display:none}
+.photo-thumb{width:80px;height:80px;object-fit:cover;border-radius:10px;flex-shrink:0;cursor:pointer;border:2px solid var(--midgray)}
+.photo-add{width:80px;height:80px;border-radius:10px;border:2px dashed var(--midgray);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--dkgray);font-size:22px;flex-shrink:0;background:var(--ltgray)}
+.del-btn{background:var(--ltred);color:var(--red);border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;font-family:'Mulish',sans-serif;cursor:pointer;margin-top:8px}
+.add-item-btn{width:100%;padding:12px;background:var(--ltblue);color:var(--blue);border:2px dashed var(--blue);border-radius:12px;font-size:14px;font-weight:700;font-family:'Mulish',sans-serif;cursor:pointer;margin-top:4px}
+/* LINK BOX */
+.link-box{background:var(--ltblue);border:1px solid var(--blue);border-radius:12px;padding:14px;margin-bottom:12px}
+.link-label{font-size:11px;font-weight:700;color:var(--dkgray);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.link-url{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--blue);word-break:break-all;margin-bottom:10px}
+.copy-btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;font-family:'Mulish',sans-serif;cursor:pointer}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,22,40,.6);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:90svh;overflow-y:auto;padding:20px 16px 32px}
+.modal-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:16px;color:var(--navy)}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-cancel{flex:1;padding:12px;background:var(--ltgray);border:none;border-radius:12px;font-size:14px;font-weight:700;font-family:'Mulish',sans-serif;cursor:pointer;color:var(--dkgray)}
+.modal-save{flex:2;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;font-family:'Mulish',sans-serif;cursor:pointer}
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 22px;border-radius:12px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;border:1px solid var(--cyan)}
+.toast.show{opacity:1}
+/* COND BADGE */
+.cond-good{background:var(--ltgreen);color:#156B44}
+.cond-fair{background:var(--ltamber);color:#8B5200}
+.cond-poor{background:var(--ltred);color:#9B1A28}
+.cond-na{background:var(--ltgray);color:var(--dkgray)}
+</style>
+</head>
+<body>
+
+<!-- LIST VIEW -->
+<div id="view-list" class="view active">
+  <div class="topbar">
+    <img src="/gw_logo.png" class="topbar-logo" alt="Glistening Water">
+    <span class="topbar-title">POOL SCHOOL</span>
+    <div class="topbar-right"></div>
+  </div>
+  <div class="list-header">
+    <input class="search-box" id="search" placeholder="Search students…" oninput="renderList()">
+    <button class="add-btn" onclick="openNewStudent()">+</button>
+  </div>
+  <div class="student-list" id="student-list"></div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="view-detail" class="view">
+  <div class="detail-header">
+    <button class="back-btn" onclick="showList()">‹</button>
+    <span class="detail-name" id="detail-name">Student</span>
+    <button class="hdr-btn hdr-btn-link" onclick="copyLink()">🔗 Link</button>
+    <button class="hdr-btn hdr-btn-pdf" onclick="downloadPDF()">PDF</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('pool')">Pool</div>
+    <div class="tab" onclick="switchTab('valves')">Valves</div>
+    <div class="tab" onclick="switchTab('equipment')">Equipment</div>
+    <div class="tab" onclick="switchTab('contact')">Contact</div>
+  </div>
+  <div id="tab-pool" class="tab-content active"></div>
+  <div id="tab-valves" class="tab-content"></div>
+  <div id="tab-equipment" class="tab-content"></div>
+  <div id="tab-contact" class="tab-content"></div>
+</div>
+
+<!-- NEW STUDENT MODAL -->
+<div class="modal-overlay" id="modal-new">
+  <div class="modal">
+    <div class="modal-title">New Student</div>
+    <div class="field-grid full">
+      <div class="field"><label>Full Name *</label><input id="ns-name" placeholder="Jane & John Smith"></div>
+      <div class="field"><label>Address</label><input id="ns-addr" placeholder="123 Pool Lane, City MD"></div>
+      <div class="field"><label>Phone</label><input id="ns-phone" type="tel" placeholder="(410) 555-0000"></div>
+      <div class="field"><label>Email</label><input id="ns-email" type="email" placeholder="jane@email.com"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal('modal-new')">Cancel</button>
+      <button class="modal-save" onclick="saveNewStudent()">Create Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- EQUIPMENT MODAL -->
+<div class="modal-overlay" id="modal-equip">
+  <div class="modal">
+    <div class="modal-title" id="equip-modal-title">Add Equipment</div>
+    <div class="field-grid">
+      <div class="field" style="grid-column:1/-1"><label>Type *</label>
+        <select id="em-type">
+          <option value="">Select type…</option>
+          <option>Pump</option><option>Filter</option><option>Chlorinator / Salt Cell</option>
+          <option>UV System</option><option>Ozonator</option><option>Heater</option>
+          <option>Heat Pump</option><option>Solar Heater</option><option>Chiller</option>
+          <option>Automation System</option><option>Timer</option><option>Chemical Controller</option>
+          <option>Lights / LED</option><option>Water Feature / Spillway</option>
+          <option>Cleaner / Vacuum</option><option>Valve</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Brand</label><input id="em-brand" placeholder="Pentair"></div>
+      <div class="field"><label>Model</label><input id="em-model" placeholder="IntelliFlo3"></div>
+      <div class="field"><label>Serial #</label><input id="em-serial"></div>
+      <div class="field"><label>Year</label><input id="em-year" type="number" placeholder="2022"></div>
+      <div class="field" style="grid-column:1/-1"><label>Condition</label>
+        <select id="em-condition">
+          <option value="good">Good</option><option value="fair">Fair</option>
+          <option value="poor">Needs Service</option><option value="na">Unknown</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column:1/-1"><label>How to Operate (custom instructions)</label>
+        <textarea id="em-howto" placeholder="Leave blank to use default instructions for this equipment type…" rows="3"></textarea>
+      </div>
+      <div class="field" style="grid-column:1/-1"><label>Notes</label>
+        <textarea id="em-notes" placeholder="Any notes about this specific equipment…" rows="2"></textarea>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <div class="field"><label>Photos</label></div>
+      <div class="photo-row" id="em-photo-row">
+        <div class="photo-add" onclick="document.getElementById('em-photo-input').click()">
+          <span>📷</span><span style="font-size:10px;margin-top:4px">Add</span>
+        </div>
+      </div>
+      <input type="file" id="em-photo-input" accept="image/*" multiple style="display:none" onchange="addEquipPhotos(this.files)">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal('modal-equip')">Cancel</button>
+      <button class="modal-save" onclick="saveEquipment()">Save Equipment</button>
+    </div>
+  </div>
+</div>
+
+<!-- VALVE MODAL -->
+<div class="modal-overlay" id="modal-valve">
+  <div class="modal">
+    <div class="modal-title" id="valve-modal-title">Add Valve</div>
+    <div class="field-grid full">
+      <div class="field"><label>Label *</label><input id="vm-label" placeholder="Main Drain Valve"></div>
+      <div class="field"><label>Location</label><input id="vm-location" placeholder="Equipment pad, left side"></div>
+      <div class="field"><label>Open Position</label><input id="vm-open" placeholder="Handle pointing toward pool"></div>
+      <div class="field"><label>Closed Position</label><input id="vm-closed" placeholder="Handle perpendicular to pipe"></div>
+      <div class="field"><label>Notes</label><textarea id="vm-notes" rows="2" placeholder="Any additional notes about this valve…"></textarea></div>
+    </div>
+    <div style="margin-top:10px">
+      <div class="field"><label>Photos</label></div>
+      <div class="photo-row" id="vm-photo-row">
+        <div class="photo-add" onclick="document.getElementById('vm-photo-input').click()">
+          <span>📷</span><span style="font-size:10px;margin-top:4px">Add</span>
+        </div>
+      </div>
+      <input type="file" id="vm-photo-input" accept="image/*" multiple style="display:none" onchange="addValvePhotos(this.files)">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal('modal-valve')">Cancel</button>
+      <button class="modal-save" onclick="saveValve()">Save Valve</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let students = [], current = null;
+let equipModalMode = 'add', equipEditId = null;
+let valveModalMode = 'add', valveEditId = null;
+let newEquipPhotos = [], newValvePhotos = [];
+let deletedEquipPhotoIds = [], deletedValvePhotoIds = [];
+
+const AVATAR_COLORS = ['#1A6FD4','#00A896','#F5A623','#9B59B6','#E8445A','#27C27B'];
+function avatarColor(name){ let h=0; for(let c of name) h=c.charCodeAt(0)+((h<<5)-h); return AVATAR_COLORS[Math.abs(h)%AVATAR_COLORS.length]; }
+function initials(name){ return name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+const EQUIP_ICONS = {
+  'Pump':'🔄','Filter':'🔵','Chlorinator / Salt Cell':'⚡','UV System':'💡','Ozonator':'🌀',
+  'Heater':'🔥','Heat Pump':'♨️','Solar Heater':'☀️','Chiller':'❄️','Automation System':'🎛️',
+  'Timer':'⏱️','Chemical Controller':'🧪','Lights / LED':'💫','Water Feature / Spillway':'🌊',
+  'Cleaner / Vacuum':'🤖','Valve':'🔧','Other':'⚙️'
+};
+
+async function api(path, method='GET', body=null){
+  const opts = {method, headers:{'Content-Type':'application/json'}};
+  if(body) opts.body = JSON.stringify(body);
+  const r = await fetch(API+path, opts);
+  return r.json();
+}
+
+async function loadStudents(){
+  students = await api('/api/students');
+  renderList();
+}
+
+function renderList(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const filtered = students.filter(s =>
+    s.name.toLowerCase().includes(q) ||
+    (s.address||'').toLowerCase().includes(q) ||
+    (s.phone||'').toLowerCase().includes(q)
+  );
+  const el = document.getElementById('student-list');
+  if(!filtered.length){
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🏊</div><div class="empty-title">No students yet</div><p>Tap + to add your first student</p></div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(s => `
+    <div class="student-card" onclick="openStudent(${s.id})">
+      <div class="avatar" style="background:${avatarColor(s.name)}">${initials(s.name)}</div>
+      <div class="card-body">
+        <div class="card-name">${s.name}</div>
+        <div class="card-sub">${s.address||'No address'}</div>
+        <div class="card-chips">
+          ${s.sanitizer?`<span class="chip chip-cyan">${s.sanitizer}</span>`:''}
+          ${s.shape?`<span class="chip chip-blue">${s.shape}</span>`:''}
+          ${s.equip_count>0?`<span class="chip chip-green">${s.equip_count} equipment</span>`:''}
+          ${s.valve_count>0?`<span class="chip chip-gray">${s.valve_count} valves</span>`:''}
+        </div>
+      </div>
+      <span style="color:var(--dkgray);font-size:18px">›</span>
+    </div>
+  `).join('');
+}
+
+function showList(){ document.getElementById('view-list').classList.add('active'); document.getElementById('view-detail').classList.remove('active'); loadStudents(); }
+
+async function openStudent(id){
+  current = await api(`/api/students/${id}`);
+  document.getElementById('view-list').classList.remove('active');
+  document.getElementById('view-detail').classList.add('active');
+  document.getElementById('detail-name').textContent = current.name;
+  switchTab('pool');
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((t,i)=>{ const tabs=['pool','valves','equipment','contact']; t.classList.toggle('active',tabs[i]===tab); });
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='pool') renderPoolTab();
+  if(tab==='valves') renderValvesTab();
+  if(tab==='equipment') renderEquipmentTab();
+  if(tab==='contact') renderContactTab();
+}
+
+// ── POOL TAB ──
+function renderPoolTab(){
+  const p = current.pool||{};
+  document.getElementById('tab-pool').innerHTML = `
+    <div class="section-card">
+      <div class="section-title">Pool Specifications</div>
+      <div class="field-grid">
+        <div class="field"><label>Shape</label>
+          <select id="p-shape" onchange="autoSavePool()">
+            ${['','Rectangle','Kidney','Oval','L-Shape','Freeform','Figure-8','Other'].map(v=>`<option${p.shape===v?' selected':''}>${v}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Type</label>
+          <select id="p-type" onchange="autoSavePool()">
+            ${['','In-Ground','Above-Ground','Semi In-Ground'].map(v=>`<option${p.type===v?' selected':''}>${v}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Surface</label>
+          <select id="p-surface" onchange="autoSavePool()">
+            ${['','Plaster','Pebble','Fiberglass','Vinyl','Tile','Other'].map(v=>`<option${p.surface===v?' selected':''}>${v}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Sanitizer</label>
+          <select id="p-sanitizer" onchange="autoSavePool()">
+            ${['','Salt / SWG','Chlorine','Bromine','Mineral','UV','Biguanide'].map(v=>`<option${p.sanitizer===v?' selected':''}>${v}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Gallons</label><input id="p-gallons" type="number" value="${p.gallons||''}" placeholder="18000" onchange="autoSavePool()"></div>
+        <div class="field"><label>Deep End (ft)</label><input id="p-depth" type="number" step="0.5" value="${p.depth||''}" placeholder="8" onchange="autoSavePool()"></div>
+        <div class="field"><label>Spa / Hot Tub</label>
+          <select id="p-spa" onchange="autoSavePool()">
+            <option value=""${!p.spa?' selected':''}>Unknown</option>
+            <option value="yes"${p.spa==='yes'?' selected':''}>Yes</option>
+            <option value="no"${p.spa==='no'?' selected':''}>No</option>
+          </select>
+        </div>
+        <div class="field"><label>Year Built</label><input id="p-year" type="number" value="${p.year_built||''}" placeholder="2018" onchange="autoSavePool()"></div>
+        <div class="field" style="grid-column:1/-1"><label>Notes</label>
+          <textarea id="p-notes" placeholder="Surface color, special features…" onchange="autoSavePool()">${p.notes||''}</textarea>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Pool Photo</div>
+      ${(current.pool.photos||[]).length>0?`
+        <div class="photo-row">
+          ${(current.pool.photos||[]).map(ph=>`
+            <div style="position:relative">
+              <img src="${API}/api/photos/${ph.id}" class="photo-thumb">
+              <button onclick="deletePoolPhoto(${ph.id})" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center">×</button>
+            </div>
+          `).join('')}
+        </div>
+      `:''}
+      <button class="add-item-btn" onclick="document.getElementById('pool-photo-input').click()">📷 Add Pool Photo</button>
+      <input type="file" id="pool-photo-input" accept="image/*" style="display:none" onchange="uploadPoolPhoto(this.files[0])">
+    </div>
+  `;
+}
+
+let poolSaveTimer;
+function autoSavePool(){
+  clearTimeout(poolSaveTimer);
+  poolSaveTimer = setTimeout(savePool,800);
+}
+
+async function savePool(){
+  if(!current) return;
+  const data = {
+    shape: document.getElementById('p-shape').value,
+    type: document.getElementById('p-type').value,
+    surface: document.getElementById('p-surface').value,
+    sanitizer: document.getElementById('p-sanitizer').value,
+    gallons: parseInt(document.getElementById('p-gallons').value)||null,
+    depth: parseFloat(document.getElementById('p-depth').value)||null,
+    spa: document.getElementById('p-spa').value,
+    year_built: parseInt(document.getElementById('p-year').value)||null,
+    notes: document.getElementById('p-notes').value,
+  };
+  current.pool = await api(`/api/students/${current.id}/pool`,'PUT',data);
+  toast('Pool saved ✓');
+}
+
+async function uploadPoolPhoto(file){
+  if(!file) return;
+  const b64 = await fileToB64(file);
+  await api(`/api/photos/pool/${current.pool.id}`,'POST',{data:b64,caption:'Pool photo'});
+  current = await api(`/api/students/${current.id}`);
+  renderPoolTab(); toast('Photo added ✓');
+}
+
+async function deletePoolPhoto(pid){
+  await api(`/api/photos/${pid}`,'DELETE');
+  current = await api(`/api/students/${current.id}`);
+  renderPoolTab(); toast('Photo removed');
+}
+
+// ── VALVES TAB ──
+function renderValvesTab(){
+  const valves = current.valves||[];
+  document.getElementById('tab-valves').innerHTML = `
+    ${valves.map((v,i) => `
+      <div class="equip-item">
+        <div class="equip-item-hdr" onclick="toggleItem('valve-${v.id}')">
+          <div class="equip-icon">🔧</div>
+          <div class="equip-item-body">
+            <div class="equip-item-type">${v.label}</div>
+            <div class="equip-item-sub">${v.location||'Location not set'}</div>
+          </div>
+          <span class="equip-chevron" id="chev-valve-${v.id}">▾</span>
+        </div>
+        <div class="equip-detail" id="valve-${v.id}">
+          ${(v.photos||[]).length>0?`<div class="photo-row">${v.photos.map(ph=>`<img src="${API}/api/photos/${ph.id}" class="photo-thumb">`).join('')}</div>`:''}
+          ${v.position_open?`<div style="background:var(--ltgreen);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px"><b style="color:var(--green)">OPEN:</b> ${v.position_open}</div>`:''}
+          ${v.position_closed?`<div style="background:var(--ltred);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px"><b style="color:var(--red)">CLOSED:</b> ${v.position_closed}</div>`:''}
+          ${v.position_notes?`<div style="font-size:13px;color:var(--dkgray);font-style:italic;margin-bottom:6px">${v.position_notes}</div>`:''}
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="del-btn" style="flex:1;background:var(--ltblue);color:var(--blue)" onclick="editValve(${v.id})">Edit</button>
+            <button class="del-btn" style="flex:1" onclick="deleteValve(${v.id})">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+    <button class="add-item-btn" onclick="openValveModal()">+ Add Valve</button>
+  `;
+}
+
+function toggleItem(id){
+  const el = document.getElementById(id);
+  const chev = document.getElementById('chev-'+id);
+  el.classList.toggle('open');
+  if(chev) chev.classList.toggle('open');
+}
+
+function openValveModal(){
+  valveModalMode='add'; valveEditId=null; newValvePhotos=[]; deletedValvePhotoIds=[];
+  document.getElementById('valve-modal-title').textContent='Add Valve';
+  ['label','location','open','closed','notes'].forEach(f=>document.getElementById('vm-'+f).value='');
+  renderValvePhotoRow();
+  document.getElementById('modal-valve').classList.add('open');
+}
+
+function editValve(vid){
+  const valve = current.valves.find(v=>v.id===vid);
+  if(!valve) return;
+  valveModalMode='edit'; valveEditId=vid; newValvePhotos=[]; deletedValvePhotoIds=[];
+  document.getElementById('valve-modal-title').textContent='Edit Valve';
+  document.getElementById('vm-label').value=valve.label||'';
+  document.getElementById('vm-location').value=valve.location||'';
+  document.getElementById('vm-open').value=valve.position_open||'';
+  document.getElementById('vm-closed').value=valve.position_closed||'';
+  document.getElementById('vm-notes').value=valve.position_notes||'';
+  renderValvePhotoRow(valve.photos||[]);
+  document.getElementById('modal-valve').classList.add('open');
+}
+
+function renderValvePhotoRow(existing=[]){
+  const row = document.getElementById('vm-photo-row');
+  row.innerHTML = existing.map(ph=>`
+    <div style="position:relative">
+      <img src="${API}/api/photos/${ph.id}" class="photo-thumb">
+      <button onclick="markDeleteValvePhoto(${ph.id},this.parentElement)" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer">×</button>
+    </div>
+  `).join('') + newValvePhotos.map((p,i)=>`
+    <div style="position:relative">
+      <img src="${p.preview}" class="photo-thumb">
+      <button onclick="removeNewValvePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer">×</button>
+    </div>
+  `).join('') + `<div class="photo-add" onclick="document.getElementById('vm-photo-input').click()"><span>📷</span><span style="font-size:10px;margin-top:4px">Add</span></div>`;
+}
+
+function markDeleteValvePhoto(pid,el){ deletedValvePhotoIds.push(pid); el.remove(); }
+function removeNewValvePhoto(i){ newValvePhotos.splice(i,1); renderValvePhotoRow(valveEditId?current.valves.find(v=>v.id===valveEditId)?.photos||[]:[]);}
+
+async function addValvePhotos(files){
+  for(const f of files){
+    const b64 = await fileToB64(f);
+    newValvePhotos.push({b64,preview:URL.createObjectURL(f)});
+  }
+  renderValvePhotoRow(valveEditId?current.valves.find(v=>v.id===valveEditId)?.photos||[]:[]);
+}
+
+async function saveValve(){
+  const label = document.getElementById('vm-label').value.trim();
+  if(!label){toast('Label is required'); return;}
+  const data = {
+    label, location:document.getElementById('vm-location').value,
+    position_open:document.getElementById('vm-open').value,
+    position_closed:document.getElementById('vm-closed').value,
+    position_notes:document.getElementById('vm-notes').value,
+    new_photos:newValvePhotos.map(p=>p.b64),
+    deleted_photo_ids:deletedValvePhotoIds
+  };
+  if(valveModalMode==='add'){
+    const v = await api(`/api/students/${current.id}/valves`,'POST',data);
+    current.valves.push(v);
+  } else {
+    const v = await api(`/api/valves/${valveEditId}`,'PUT',data);
+    const idx = current.valves.findIndex(x=>x.id===valveEditId);
+    if(idx>=0) current.valves[idx]=v;
+  }
+  closeModal('modal-valve'); renderValvesTab(); toast('Valve saved ✓');
+}
+
+async function deleteValve(vid){
+  if(!confirm('Delete this valve?')) return;
+  await api(`/api/valves/${vid}`,'DELETE');
+  current.valves = current.valves.filter(v=>v.id!==vid);
+  renderValvesTab(); toast('Valve deleted');
+}
+
+// ── EQUIPMENT TAB ──
+function renderEquipmentTab(){
+  const equip = current.equipment||[];
+  document.getElementById('tab-equipment').innerHTML = `
+    ${equip.map(eq => `
+      <div class="equip-item">
+        <div class="equip-item-hdr" onclick="toggleItem('eq-${eq.id}')">
+          <div class="equip-icon">${EQUIP_ICONS[eq.type]||'⚙️'}</div>
+          <div class="equip-item-body">
+            <div class="equip-item-type">${eq.type}</div>
+            <div class="equip-item-sub">${[eq.brand,eq.model].filter(Boolean).join(' ')||'Details not set'}</div>
+          </div>
+          <span class="chip chip-${eq.condition==='good'?'green':eq.condition==='fair'?'gray':'red'} cond-${eq.condition}">${eq.condition==='good'?'Good':eq.condition==='fair'?'Fair':eq.condition==='poor'?'Service':'?'}</span>
+          <span class="equip-chevron" id="chev-eq-${eq.id}" style="margin-left:6px">▾</span>
+        </div>
+        <div class="equip-detail" id="eq-${eq.id}">
+          ${(eq.photos||[]).length>0?`<div class="photo-row">${eq.photos.map(ph=>`<img src="${API}/api/photos/${ph.id}" class="photo-thumb">`).join('')}</div>`:''}
+          ${eq.serial?`<div style="font-size:12px;color:var(--dkgray);margin-bottom:4px;font-family:'IBM Plex Mono',monospace">S/N: ${eq.serial}</div>`:''}
+          ${eq.year?`<div style="font-size:12px;color:var(--dkgray);margin-bottom:4px">Year: ${eq.year}</div>`:''}
+          ${eq.notes?`<div style="font-size:13px;color:var(--text);background:var(--ltgray);border-radius:8px;padding:8px;margin-bottom:6px">${eq.notes}</div>`:''}
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="del-btn" style="flex:1;background:var(--ltblue);color:var(--blue)" onclick="editEquipment(${eq.id})">Edit</button>
+            <button class="del-btn" style="flex:1" onclick="deleteEquipment(${eq.id})">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+    <button class="add-item-btn" onclick="openEquipModal()">+ Add Equipment</button>
+  `;
+}
+
+function openEquipModal(){
+  equipModalMode='add'; equipEditId=null; newEquipPhotos=[]; deletedEquipPhotoIds=[];
+  document.getElementById('equip-modal-title').textContent='Add Equipment';
+  ['type','brand','model','serial','year','howto','notes'].forEach(f=>{
+    const el=document.getElementById('em-'+f);
+    if(el.tagName==='SELECT') el.value=''; else el.value='';
+  });
+  document.getElementById('em-condition').value='good';
+  renderEquipPhotoRow();
+  document.getElementById('modal-equip').classList.add('open');
+}
+
+function editEquipment(eid){
+  const eq = current.equipment.find(e=>e.id===eid);
+  if(!eq) return;
+  equipModalMode='edit'; equipEditId=eid; newEquipPhotos=[]; deletedEquipPhotoIds=[];
+  document.getElementById('equip-modal-title').textContent='Edit Equipment';
+  document.getElementById('em-type').value=eq.type||'';
+  document.getElementById('em-brand').value=eq.brand||'';
+  document.getElementById('em-model').value=eq.model||'';
+  document.getElementById('em-serial').value=eq.serial||'';
+  document.getElementById('em-year').value=eq.year||'';
+  document.getElementById('em-condition').value=eq.condition||'good';
+  document.getElementById('em-howto').value=eq.how_to||'';
+  document.getElementById('em-notes').value=eq.notes||'';
+  renderEquipPhotoRow(eq.photos||[]);
+  document.getElementById('modal-equip').classList.add('open');
+}
+
+function renderEquipPhotoRow(existing=[]){
+  const row = document.getElementById('em-photo-row');
+  row.innerHTML = existing.map(ph=>`
+    <div style="position:relative">
+      <img src="${API}/api/photos/${ph.id}" class="photo-thumb">
+      <button onclick="markDeleteEquipPhoto(${ph.id},this.parentElement)" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer">×</button>
+    </div>
+  `).join('') + newEquipPhotos.map((p,i)=>`
+    <div style="position:relative">
+      <img src="${p.preview}" class="photo-thumb">
+      <button onclick="removeNewEquipPhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer">×</button>
+    </div>
+  `).join('') + `<div class="photo-add" onclick="document.getElementById('em-photo-input').click()"><span>📷</span><span style="font-size:10px;margin-top:4px">Add</span></div>`;
+}
+
+function markDeleteEquipPhoto(pid,el){ deletedEquipPhotoIds.push(pid); el.remove(); }
+function removeNewEquipPhoto(i){ newEquipPhotos.splice(i,1); renderEquipPhotoRow(equipEditId?current.equipment.find(e=>e.id===equipEditId)?.photos||[]:[]);}
+
+async function addEquipPhotos(files){
+  for(const f of files){
+    const b64 = await fileToB64(f);
+    newEquipPhotos.push({b64,preview:URL.createObjectURL(f)});
+  }
+  renderEquipPhotoRow(equipEditId?current.equipment.find(e=>e.id===equipEditId)?.photos||[]:[]);
+}
+
+async function saveEquipment(){
+  const type = document.getElementById('em-type').value;
+  if(!type){toast('Equipment type is required'); return;}
+  const data = {
+    type, category:type,
+    brand:document.getElementById('em-brand').value,
+    model:document.getElementById('em-model').value,
+    serial:document.getElementById('em-serial').value,
+    year:parseInt(document.getElementById('em-year').value)||null,
+    condition:document.getElementById('em-condition').value,
+    how_to:document.getElementById('em-howto').value,
+    notes:document.getElementById('em-notes').value,
+    new_photos:newEquipPhotos.map(p=>p.b64),
+    deleted_photo_ids:deletedEquipPhotoIds
+  };
+  if(equipModalMode==='add'){
+    const eq = await api(`/api/students/${current.id}/equipment`,'POST',data);
+    current.equipment.push(eq);
+  } else {
+    const eq = await api(`/api/equipment/${equipEditId}`,'PUT',data);
+    const idx = current.equipment.findIndex(e=>e.id===equipEditId);
+    if(idx>=0) current.equipment[idx]=eq;
+  }
+  closeModal('modal-equip'); renderEquipmentTab(); toast('Equipment saved ✓');
+}
+
+async function deleteEquipment(eid){
+  if(!confirm('Delete this equipment?')) return;
+  await api(`/api/equipment/${eid}`,'DELETE');
+  current.equipment = current.equipment.filter(e=>e.id!==eid);
+  renderEquipmentTab(); toast('Equipment deleted');
+}
+
+// ── CONTACT TAB ──
+function renderContactTab(){
+  document.getElementById('tab-contact').innerHTML = `
+    <div class="section-card">
+      <div class="section-title">Student Information</div>
+      <div class="field-grid full">
+        <div class="field"><label>Full Name</label><input id="c-name" value="${current.name||''}" onchange="autoSaveContact()"></div>
+        <div class="field"><label>Address</label><input id="c-address" value="${current.address||''}" onchange="autoSaveContact()"></div>
+        <div class="field"><label>Phone</label><input id="c-phone" type="tel" value="${current.phone||''}" onchange="autoSaveContact()"></div>
+        <div class="field"><label>Email</label><input id="c-email" type="email" value="${current.email||''}" onchange="autoSaveContact()"></div>
+        <div class="field"><label>Notes</label><textarea id="c-notes" onchange="autoSaveContact()">${current.notes||''}</textarea></div>
+      </div>
+    </div>
+    <div class="section-card" style="background:var(--ltred);border-color:var(--red)">
+      <div class="section-title" style="color:var(--red)">Danger Zone</div>
+      <button onclick="deleteStudent()" class="del-btn" style="width:100%">Delete This Student</button>
+    </div>
+  `;
+}
+
+let contactSaveTimer;
+function autoSaveContact(){
+  clearTimeout(contactSaveTimer);
+  contactSaveTimer = setTimeout(saveContact,800);
+}
+
+async function saveContact(){
+  const data = {
+    name:document.getElementById('c-name').value,
+    address:document.getElementById('c-address').value,
+    phone:document.getElementById('c-phone').value,
+    email:document.getElementById('c-email').value,
+    notes:document.getElementById('c-notes').value,
+  };
+  current = {...current, ...await api(`/api/students/${current.id}`,'PUT',data)};
+  document.getElementById('detail-name').textContent=current.name;
+  toast('Contact saved ✓');
+}
+
+async function deleteStudent(){
+  if(!confirm(`Delete ${current.name}? This cannot be undone.`)) return;
+  await api(`/api/students/${current.id}`,'DELETE');
+  showList(); toast('Student deleted');
+}
+
+// ── LINK & PDF ──
+function getStudentLink(){
+  return `${location.origin}/student/${current.token}`;
+}
+
+function copyLink(){
+  navigator.clipboard.writeText(getStudentLink()).then(()=>toast('Link copied! ✓')).catch(()=>{
+    prompt('Copy this link:', getStudentLink());
+  });
+}
+
+async function downloadPDF(){
+  toast('Generating workbook…');
+  const r = await fetch(`${API}/api/students/${current.id}/workbook`);
+  const blob = await r.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`pool-school-${current.name.replace(/ /g,'_')}.pdf`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ── NEW STUDENT ──
+function openNewStudent(){
+  ['name','addr','phone','email'].forEach(f=>document.getElementById('ns-'+f).value='');
+  document.getElementById('modal-new').classList.add('open');
+}
+
+async function saveNewStudent(){
+  const name = document.getElementById('ns-name').value.trim();
+  if(!name){toast('Name is required'); return;}
+  const s = await api('/api/students','POST',{
+    name, address:document.getElementById('ns-addr').value,
+    phone:document.getElementById('ns-phone').value,
+    email:document.getElementById('ns-email').value
+  });
+  students.push(s); closeModal('modal-new'); openStudent(s.id);
+}
+
+// ── UTILS ──
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function fileToB64(file){
+  return new Promise(res=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result);
+    r.readAsDataURL(file);
+  });
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+loadStudents();
+</script>
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Pool School — My Workbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0A1628;--navy2:#0F2E4A;--blue:#1A6FD4;--cyan:#00C8E8;--teal:#00A896;
+  --green:#27C27B;--amber:#F5A623;--red:#E8445A;--ltblue:#E0EAF8;--ltgreen:#E0F5EC;
+  --ltamber:#FEF5E4;--ltred:#FDEAED;--ltgray:#F4F7FB;--midgray:#DDE5EF;
+  --dkgray:#6B84A3;--text:#1A2840;--white:#fff;--r:14px;
+}
+body{font-family:'Mulish',sans-serif;background:var(--ltgray);color:var(--text);min-height:100svh}
+
+/* TOPBAR */
+.topbar{background:var(--navy);padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:2px solid var(--cyan)}
+.topbar-logo{height:32px;object-fit:contain}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.pdf-btn{padding:9px 16px;background:var(--cyan);color:var(--navy);border:none;border-radius:10px;font-size:13px;font-weight:700;font-family:'Mulish',sans-serif;cursor:pointer;white-space:nowrap}
+
+/* HERO CARD */
+.hero{background:var(--navy2);padding:20px 16px;border-bottom:2px solid rgba(0,200,232,.2)}
+.hero-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:4px}
+.hero-addr{font-size:13px;color:var(--dkgray);margin-bottom:12px}
+.hero-chips{display:flex;gap:6px;flex-wrap:wrap}
+.hero-chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.03em}
+.hero-chip-cyan{background:rgba(0,200,232,.15);color:var(--cyan);border:1px solid rgba(0,200,232,.3)}
+.hero-chip-blue{background:rgba(26,111,212,.15);color:#6BA8FF;border:1px solid rgba(26,111,212,.3)}
+.hero-chip-teal{background:rgba(0,168,150,.15);color:#3ECDB8;border:1px solid rgba(0,168,150,.3)}
+
+/* NAV */
+.section-nav{background:var(--navy);padding:12px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(0,200,232,.15)}
+.section-nav::-webkit-scrollbar{display:none}
+.nav-pill{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--dkgray);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:all .15s;flex-shrink:0}
+.nav-pill.active{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+
+/* SECTIONS */
+.section-wrap{padding:14px}
+.section-block{display:none}
+.section-block.active{display:block}
+
+/* CHAPTER HEADER */
+.chapter-hdr{background:var(--navy);border-radius:14px 14px 0 0;padding:18px 16px 14px;margin-bottom:0;border-bottom:2px solid var(--cyan)}
+.chapter-tag{font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.chapter-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff}
+.chapter-sub{font-size:13px;color:var(--dkgray);margin-top:3px}
+
+/* CARDS */
+.info-card{background:var(--white);border-radius:0 0 14px 14px;padding:16px;margin-bottom:14px;border:1px solid var(--midgray);border-top:none;box-shadow:0 4px 16px rgba(10,22,40,.08)}
+.plain-card{background:var(--white);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--midgray);box-shadow:0 2px 8px rgba(10,22,40,.06)}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title::before{content:'';width:4px;height:16px;background:var(--cyan);border-radius:2px}
+
+/* SPEC GRID */
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spec-item{background:var(--ltgray);border-radius:10px;padding:10px 12px;border-left:3px solid var(--cyan)}
+.spec-label{font-size:10px;font-weight:700;color:var(--dkgray);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.spec-val{font-size:14px;font-weight:700;color:var(--text)}
+
+/* EQUIPMENT CARD */
+.equip-card{background:var(--white);border-radius:var(--r);margin-bottom:12px;border:1px solid var(--midgray);overflow:hidden;box-shadow:0 2px 8px rgba(10,22,40,.06)}
+.equip-card-hdr{padding:14px;display:flex;align-items:center;gap:10px}
+.equip-card-icon{width:42px;height:42px;border-radius:11px;background:var(--ltblue);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.equip-card-body{flex:1;min-width:0}
+.equip-card-type{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.equip-card-bm{font-size:13px;color:var(--dkgray);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cond-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.cond-good{background:var(--ltgreen);color:#156B44}
+.cond-fair{background:var(--ltamber);color:#8B5200}
+.cond-poor{background:var(--ltred);color:#9B1A28}
+.equip-card-body-inner{padding:0 14px 14px;border-top:1px solid var(--midgray)}
+
+/* PHOTO SCROLL */
+.photo-scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.photo-scroll::-webkit-scrollbar{display:none}
+.photo-scroll img{width:100px;height:100px;object-fit:cover;border-radius:10px;flex-shrink:0;border:2px solid var(--midgray);cursor:pointer}
+
+/* VALVE CARD */
+.valve-card{background:var(--white);border-radius:var(--r);padding:14px;margin-bottom:10px;border:1px solid var(--midgray);box-shadow:0 2px 8px rgba(10,22,40,.06)}
+.valve-label{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:3px}
+.valve-loc{font-size:12px;color:var(--dkgray);margin-bottom:10px}
+.valve-pos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pos-tag{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700}
+.pos-open{background:var(--ltgreen);color:#156B44}
+.pos-closed{background:var(--ltred);color:#9B1A28}
+
+/* CHEM TABLE */
+.chem-table{border-radius:10px;overflow:hidden;border:1px solid var(--midgray)}
+.chem-hdr{background:var(--navy);display:grid;grid-template-columns:2fr 1.3fr 0.8fr;padding:10px 12px;gap:8px}
+.chem-hdr span{color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.chem-row{display:grid;grid-template-columns:2fr 1.3fr 0.8fr;padding:10px 12px;gap:8px;border-top:1px solid var(--midgray);align-items:center}
+.chem-row:nth-child(even){background:var(--ltgray)}
+.chem-param{font-size:13px;font-weight:700;color:var(--text)}
+.chem-note{font-size:10px;color:var(--dkgray);margin-top:2px}
+.chem-range{font-size:12px;font-weight:700;color:var(--navy)}
+.chem-ideal{font-size:11px;color:var(--blue);font-family:'IBM Plex Mono',monospace}
+
+/* DOSE TABLE */
+.dose-table{border-radius:10px;overflow:hidden;border:1px solid var(--midgray)}
+.dose-hdr{background:var(--navy);display:grid;grid-template-columns:1.4fr 1fr;padding:10px 12px;gap:8px}
+.dose-hdr span{color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.dose-row{display:grid;grid-template-columns:1.4fr 1fr;padding:10px 12px;gap:8px;border-top:1px solid var(--midgray);align-items:center}
+.dose-row:nth-child(even){background:var(--ltgray)}
+.dose-goal{font-size:13px;font-weight:700;color:var(--text)}
+.dose-chem{font-size:11px;color:var(--dkgray);margin-top:2px}
+.dose-amt{font-size:13px;font-weight:700;color:var(--blue);font-family:'IBM Plex Mono',monospace;text-align:right}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:8px}
+.check-item{background:var(--white);border:1px solid var(--midgray);border-radius:12px;padding:12px 14px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;transition:background .1s}
+.check-item.checked{background:var(--ltgreen);border-color:#27C27B}
+.check-box{width:24px;height:24px;border-radius:6px;border:2px solid var(--midgray);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s}
+.check-item.checked .check-box{background:var(--green);border-color:var(--green);color:#fff;font-size:14px}
+.check-body{flex:1}
+.check-step{font-weight:700;font-size:14px}
+.check-desc{font-size:12px;color:var(--dkgray);margin-top:3px}
+.check-item.checked .check-desc{color:#156B44}
+.check-num{width:28px;height:28px;border-radius:50%;background:var(--cyan);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;margin-top:0}
+
+/* TROUBLE */
+.trouble-item{background:var(--white);border:1px solid var(--midgray);border-radius:var(--r);margin-bottom:8px;overflow:hidden;box-shadow:0 2px 6px rgba(10,22,40,.05)}
+.trouble-hdr{padding:13px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;border-left:4px solid var(--amber)}
+.trouble-problem{font-weight:700;font-size:14px;flex:1}
+.trouble-chevron{color:var(--dkgray);font-size:12px;transition:transform .2s}
+.trouble-chevron.open{transform:rotate(180deg)}
+.trouble-solution{display:none;padding:0 14px 14px;font-size:13px;color:var(--dkgray);line-height:1.6;border-top:1px solid var(--midgray)}
+.trouble-solution.open{display:block}
+
+/* INFO BOX */
+.info-box{border-radius:10px;padding:12px 14px;margin-top:10px}
+.info-box-tip{background:var(--ltblue);border:1px solid var(--blue)}
+.info-box-warn{background:var(--ltamber);border:1px solid var(--amber)}
+.info-box-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.tip-label{color:var(--blue)}
+.warn-label{color:#8B5200}
+.info-box p{font-size:13px;line-height:1.55;color:var(--text)}
+
+/* NOTES SECTION */
+.notes-lines{display:flex;flex-direction:column;gap:0}
+.note-line{border-bottom:1.5px solid var(--midgray);padding:16px 0 4px;min-height:36px;font-size:14px;color:var(--text);font-family:'Mulish',sans-serif;width:100%;background:transparent;border-top:none;border-left:none;border-right:none;outline:none;resize:none}
+.note-line:focus{border-bottom-color:var(--cyan)}
+
+/* LIGHTBOX */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:90svh;border-radius:12px;object-fit:contain}
+.lb-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
+
+/* LOADING */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60svh;gap:16px;color:var(--dkgray)}
+.spinner{width:40px;height:40px;border:3px solid var(--midgray);border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-state{text-align:center;padding:60px 24px;color:var(--dkgray)}
+.error-icon{font-size:52px;margin-bottom:12px}
+.error-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--navy);margin-bottom:8px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 22px;border-radius:12px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;border:1px solid var(--cyan)}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <img src="/gw_logo.png" class="topbar-logo" alt="Glistening Water">
+  <div class="topbar-right">
+    <button class="pdf-btn" onclick="downloadPDF()">⬇ Workbook PDF</button>
+  </div>
+</div>
+
+<div id="main"></div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">×</button>
+  <img id="lb-img" src="">
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const token = location.pathname.split('/').pop();
+const API = '';
+let data = null;
+
+const EQUIP_ICONS = {
+  'Pump':'🔄','Filter':'🔵','Chlorinator / Salt Cell':'⚡','UV System':'💡','Ozonator':'🌀',
+  'Heater':'🔥','Heat Pump':'♨️','Solar Heater':'☀️','Chiller':'❄️','Automation System':'🎛️',
+  'Timer':'⏱️','Chemical Controller':'🧪','Lights / LED':'💫','Water Feature / Spillway':'🌊',
+  'Cleaner / Vacuum':'🤖','Valve':'🔧','Other':'⚙️'
+};
+
+const EQUIP_HOW_TO = {
+  'Pump':'To operate your pump, check that all valves are in the correct position before starting. Prime the pump by ensuring the strainer basket is full of water. Check the pressure gauge on your filter — normal operating pressure is noted on your filter label. Empty the strainer basket weekly.',
+  'Filter':'Check your filter pressure gauge weekly. Clean or backwash when pressure rises 8–10 PSI above your clean starting pressure. For cartridge filters, remove and rinse cartridges. For DE filters, backwash and recharge with fresh DE powder. For sand filters, backwash until water runs clear.',
+  'Chlorinator / Salt Cell':'Your salt cell converts dissolved salt into chlorine automatically. Check the display for any error codes or low salt warnings. Inspect the cell plates every 3 months for scale buildup — clean with a mild acid solution if needed. Do not run the cell if salt levels are below the minimum.',
+  'Heater':'Set your desired temperature on the control panel. Allow 30–60 minutes to heat the pool. Do not run the heater if water flow is restricted — always ensure the pump is running first. Have the heater inspected annually by a licensed technician.',
+  'Heat Pump':'Your heat pump pulls heat from the air to warm the water — it works most efficiently above 50°F air temperature. Set your desired temperature and allow several hours to reach it. Keep the area around the unit clear of debris for proper airflow.',
+  'UV System':'Your UV system requires no daily operation. Replace the UV bulb annually and clean the quartz sleeve every 3 months. The system indicator light should be on whenever the pump is running.',
+  'Automation System':'Use the display or app to set pump schedules, control lights, adjust temperature, and switch between pool and spa modes. Refer to your manufacturer app for remote access setup.',
+  'Timer':'Set the ON and OFF trippers to your desired run times — typically 8–12 hours per day in summer, 6–8 hours in cooler months. Check that the clock is set to the correct time after any power outage.',
+  'Lights / LED':'LED pool lights are controlled through your automation system or a dedicated switch. To change colors or modes, use your controller or the switch sequence described in your owner\'s manual.',
+  'Cleaner / Vacuum':'Run your cleaner 2–4 times per week, or as needed. After each use, remove the cleaner from the pool, empty the filter bag or canister, and store it out of direct sunlight.',
+};
+
+const SANITIZER_CARE = {
+  'Salt / SWG':['Test salt levels monthly — target 2,700–3,400 ppm','Clean salt cell every 3–4 months','Maintain pH 7.2–7.6','Check cell output annually'],
+  'Chlorine':['Test free chlorine 2–3x per week (target 1.0–3.0 ppm)','Add tablets to floater or feeder','Shock weekly or after heavy use','Keep CYA 30–50 ppm'],
+  'Bromine':['Test 2–3x per week (target 3.0–5.0 ppm)','Use tablets in floater or feeder','Shock monthly with non-chlorine oxidizer','Never mix with chlorine'],
+  'Mineral':['Maintain chlorine residual 0.5–1.0 ppm','Replace mineral cartridge every 6 months','Test chemistry weekly','Shock monthly'],
+  'UV':['Replace UV bulb annually','Maintain chlorine residual 0.5–1.5 ppm','Clean quartz sleeve every 3 months','Test chemistry weekly'],
+  'Biguanide':['Test PHMB monthly (target 30–50 ppm)','Use ONLY biguanide-compatible products','NEVER add chlorine','Shock monthly with biguanide oxidizer'],
+};
+
+const CHEM_TARGETS = [
+  {param:'pH',range:'7.2 – 7.6',ideal:'7.4',note:'Most critical — controls all other chemistry'},
+  {param:'Free Chlorine',range:'1.0 – 3.0 ppm',ideal:'2.0 ppm',note:'Test 2–3x per week'},
+  {param:'Total Alkalinity',range:'80 – 120 ppm',ideal:'100 ppm',note:'Adjust before pH'},
+  {param:'Calcium Hardness',range:'200 – 400 ppm',ideal:'300 ppm',note:'Protects surfaces'},
+  {param:'Cyanuric Acid',range:'30 – 50 ppm',ideal:'40 ppm',note:'Max 80 ppm'},
+  {param:'Salt (SWG only)',range:'2,700 – 3,400 ppm',ideal:'3,200 ppm',note:'Required for salt cell',saltOnly:true},
+];
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+function openLightbox(src){ document.getElementById('lb-img').src=src; document.getElementById('lightbox').classList.add('open'); }
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); }
+
+async function loadData(){
+  document.getElementById('main').innerHTML=`<div class="loading"><div class="spinner"></div><span>Loading your workbook…</span></div>`;
+  try{
+    const r = await fetch(`${API}/api/token/${token}`);
+    if(!r.ok) throw new Error('not found');
+    data = await r.json();
+    render();
+  } catch(e){
+    document.getElementById('main').innerHTML=`
+      <div class="error-state">
+        <div class="error-icon">🏊</div>
+        <div class="error-title">Workbook not found</div>
+        <p>This link may be invalid or expired.<br>Contact Glistening Water Pool Services.</p>
+      </div>`;
+  }
+}
+
+function buildSections(){
+  const pool = data.pool||{};
+  const equip = data.equipment||[];
+  const valves = data.valves||[];
+  const san = pool.sanitizer||'Chlorine';
+  const sections = [];
+
+  sections.push({id:'pool',label:'My Pool',icon:'🏊'});
+  if(valves.length) sections.push({id:'valves',label:'Valves',icon:'🔧'});
+
+  // One nav item per unique equipment type present
+  const EQUIP_ORDER=['Pump','Filter','Chlorinator / Salt Cell','UV System','Ozonator','Heater','Heat Pump','Solar Heater','Chiller','Lights / LED','Cleaner / Vacuum','Automation System','Timer','Chemical Controller','Water Feature / Spillway','Valve','Other'];
+  const seen=new Set();
+  for(const type of EQUIP_ORDER){
+    if(equip.find(e=>e.type===type) && !seen.has(type)){
+      seen.add(type);
+      sections.push({id:'equip-'+type.toLowerCase().replace(/[ \/]/g,'-'),label:type,icon:EQUIP_ICONS[type]||'⚙️',equipType:type});
+    }
+  }
+
+  sections.push({id:'chemistry',label:'Chemistry',icon:'🧪'});
+  sections.push({id:'dosing',label:'Dosing',icon:'💊'});
+  sections.push({id:'opening',label:'Opening',icon:'🌱'});
+  sections.push({id:'closing',label:'Closing',icon:'❄️'});
+  sections.push({id:'trouble',label:'Help',icon:'🛠️'});
+  sections.push({id:'notes',label:'Notes',icon:'📝'});
+  return sections;
+}
+
+function render(){
+  const pool=data.pool||{};
+  const sections=buildSections();
+  const chips=[];
+  if(pool.sanitizer) chips.push({text:pool.sanitizer,cls:'cyan'});
+  if(pool.shape) chips.push({text:pool.shape,cls:'blue'});
+  if(pool.gallons) chips.push({text:`${parseInt(pool.gallons).toLocaleString()} gal`,cls:'teal'});
+
+  document.getElementById('main').innerHTML=`
+    <div class="hero">
+      <div class="hero-name">${data.name}</div>
+      <div class="hero-addr">${data.address||''}</div>
+      <div class="hero-chips">${chips.map(c=>`<span class="hero-chip hero-chip-${c.cls}">${c.text}</span>`).join('')}</div>
+    </div>
+    <div class="section-nav" id="section-nav">
+      ${sections.map((s,i)=>`<div class="nav-pill${i===0?' active':''}" onclick="showSection('${s.id}',this)">${s.icon} ${s.label}</div>`).join('')}
+    </div>
+    <div class="section-wrap" id="section-wrap">
+      ${sections.map((s,i)=>`<div class="section-block${i===0?' active':''}" id="block-${s.id}">${renderSection(s)}</div>`).join('')}
+    </div>
+  `;
+}
+
+function showSection(id,pill){
+  document.querySelectorAll('.nav-pill').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.section-block').forEach(b=>b.classList.remove('active'));
+  pill.classList.add('active');
+  document.getElementById('block-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderSection(s){
+  if(s.id==='pool') return renderPool();
+  if(s.id==='valves') return renderValves();
+  if(s.equipType) return renderEquipType(s.equipType);
+  if(s.id==='chemistry') return renderChemistry();
+  if(s.id==='dosing') return renderDosing();
+  if(s.id==='opening') return renderSeasonal('opening');
+  if(s.id==='closing') return renderSeasonal('closing');
+  if(s.id==='trouble') return renderTrouble();
+  if(s.id==='notes') return renderNotes();
+  return '';
+}
+
+function renderPool(){
+  const p=data.pool||{};
+  const specs=[
+    ['Shape',p.shape],['Type',p.type],['Surface',p.surface],
+    ['Sanitizer',p.sanitizer],['Volume',p.gallons?`${parseInt(p.gallons).toLocaleString()} gallons`:null],
+    ['Deep End',p.depth?`${p.depth} ft`:null],['Spa',p.spa==='yes'?'Yes':p.spa==='no'?'No':null],
+    ['Year Built',p.year_built?String(p.year_built):null]
+  ].filter(([,v])=>v);
+  const photos=(p.photos||[]);
+  return `
+    <div class="chapter-hdr"><div class="chapter-tag">Section 1</div><div class="chapter-title">Your Pool</div><div class="chapter-sub">Pool specifications and overview</div></div>
+    <div class="info-card">
+      ${photos.length?`<div class="photo-scroll" style="margin-bottom:12px">${photos.map(ph=>`<img src="${API}/api/photos/${ph.id}" onclick="openLightbox('${API}/api/photos/${ph.id}')" style="width:100%;height:180px;border-radius:10px;object-fit:cover;cursor:pointer">`).join('')}</div>`:''}
+      ${specs.length?`
+        <div class="card-title">Specifications</div>
+        <div class="spec-grid">${specs.map(([l,v])=>`<div class="spec-item"><div class="spec-label">${l}</div><div class="spec-val">${v}</div></div>`).join('')}</div>
+      `:'<p style="color:var(--dkgray);font-size:14px">Pool details not yet entered.</p>'}
+      ${p.notes?`<div class="info-box info-box-tip" style="margin-top:12px"><div class="info-box-label tip-label">About Your Pool</div><p>${p.notes}</p></div>`:''}
+    </div>
+  `;
+}
+
+function renderValves(){
+  const valves=data.valves||[];
+  return `
+    <div class="chapter-hdr"><div class="chapter-tag">Valves</div><div class="chapter-title">Your Valves</div><div class="chapter-sub">Valve locations and positions</div></div>
+    <div class="info-card">
+      <p style="font-size:13px;color:var(--dkgray);margin-bottom:14px">Valves control water flow through your pool system. Never close all suction valves while the pump is running.</p>
+      ${valves.map(v=>`
+        <div class="valve-card">
+          <div class="valve-label">${v.label}</div>
+          ${v.location?`<div class="valve-loc">📍 ${v.location}</div>`:''}
+          ${(v.photos||[]).length?`<div class="photo-scroll" style="margin-bottom:10px">${v.photos.map(ph=>`<img src="${API}/api/photos/${ph.id}" onclick="openLightbox('${API}/api/photos/${ph.id}')">`).join('')}</div>`:''}
+          <div class="valve-pos">
+            ${v.position_open?`<span class="pos-tag pos-open">✅ OPEN: ${v.position_open}</span>`:''}
+            ${v.position_closed?`<span class="pos-tag pos-closed">🔴 CLOSED: ${v.position_closed}</span>`:''}
+          </div>
+          ${v.position_notes?`<p style="font-size:12px;color:var(--dkgray);font-style:italic">${v.position_notes}</p>`:''}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderEquipType(type){
+  const items=(data.equipment||[]).filter(e=>e.type===type);
+  const icon=EQUIP_ICONS[type]||'⚙️';
+  return `
+    <div class="chapter-hdr"><div class="chapter-tag">${icon} Equipment</div><div class="chapter-title">${type}</div><div class="chapter-sub">Your ${type.toLowerCase()} — operation & care</div></div>
+    <div class="info-card">
+      ${items.map(eq=>{
+        const bm=[eq.brand,eq.model].filter(Boolean).join(' ');
+        const cond=eq.condition||'na';
+        const condLabel={good:'Good Condition',fair:'Fair Condition',poor:'Needs Service',na:''}[cond]||'';
+        const howTo=eq.how_to||EQUIP_HOW_TO[type]||'';
+        const photos=eq.photos||[];
+        return `
+          <div class="equip-card">
+            <div class="equip-card-hdr">
+              <div class="equip-card-icon">${icon}</div>
+              <div class="equip-card-body">
+                <div class="equip-card-type">${type}</div>
+                ${bm?`<div class="equip-card-bm">${bm}${eq.year?` (${eq.year})`:''}</div>`:''}
+              </div>
+              ${condLabel?`<span class="cond-badge cond-${cond}">${condLabel}</span>`:''}
+            </div>
+            ${(photos.length||eq.serial||howTo||eq.notes)?`
+            <div class="equip-card-body-inner">
+              ${photos.length?`<div class="photo-scroll">${photos.map(ph=>`<img src="${API}/api/photos/${ph.id}" onclick="openLightbox('${API}/api/photos/${ph.id}')">`).join('')}</div>`:''}
+              ${eq.serial?`<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dkgray);margin:8px 0 4px">S/N: ${eq.serial}</div>`:''}
+              ${howTo?`<div style="margin:10px 0 0"><div class="card-title" style="margin-bottom:8px">How To Operate</div><p style="font-size:13px;line-height:1.6;color:var(--text)">${howTo}</p></div>`:''}
+              ${eq.notes?`<div class="info-box info-box-tip" style="margin-top:10px"><div class="info-box-label tip-label">Notes</div><p>${eq.notes}</p></div>`:''}
+            </div>`:''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderChemistry(){
+  const san=(data.pool||{}).sanitizer||'Chlorine';
+  const care=SANITIZER_CARE[san]||SANITIZER_CARE['Chlorine'];
+  const isSalt=san==='Salt / SWG';
+  const targets=CHEM_TARGETS.filter(r=>!r.saltOnly||isSalt);
+  return `
+    <div class="chapter-hdr"><div class="chapter-tag">🧪 Chemistry</div><div class="chapter-title">Water Chemistry</div><div class="chapter-sub">Targets for your ${san} pool</div></div>
+    <div class="info-card">
+      <div class="plain-card" style="background:var(--navy2);border-color:rgba(0,200,232,.3)">
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--cyan);margin-bottom:8px">${san} System</div>
+        <ul style="padding-left:16px;display:flex;flex-direction:column;gap:5px">
+          ${care.map(c=>`<li style="font-size:13px;color:#A0C4D8;line-height:1.4">${c}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="card-title" style="margin-top:14px">Target Levels</div>
+      <div class="chem-table">
+        <div class="chem-hdr"><span>Parameter</span><span>Target Range</span><span>Ideal</span></div>
+        ${targets.map(r=>`
+          <div class="chem-row">
+            <div><div class="chem-param">${r.param}</div><div class="chem-note">${r.note}</div></div>
+            <div class="chem-range">${r.range}</div>
+            <div class="chem-ideal">${r.ideal}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="info-box info-box-tip" style="margin-top:12px">
+        <div class="info-box-label tip-label">Pro Tip</div>
+        <p>Always adjust Total Alkalinity before adjusting pH. Alkalinity stabilizes pH — getting it right first prevents "pH bounce."</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderDosing(){
+  const gallons=parseInt((data.pool||{}).gallons)||0;
+  const san=(data.pool||{}).sanitizer||'Chlorine';
+  const isSalt=san==='Salt / SWG';
+  if(!gallons) return `
+    <div class="chapter-hdr"><div class="chapter-tag">💊 Dosing</div><div class="chapter-title">Dosing Calculator</div><div class="chapter-sub">Chemical amounts for your pool</div></div>
+    <div class="info-card"><div class="info-box info-box-warn"><div class="info-box-label warn-label">Pool Volume Needed</div><p>Pool volume not entered. Ask your technician to add your pool's gallon count.</p></div></div>
+  `;
+  const doses=[
+    {goal:'Raise pH 0.2',chem:'Soda Ash',amt:`${(gallons/10000*6).toFixed(0)} oz`},
+    {goal:'Lower pH 0.2',chem:'Dry Acid',amt:`${(gallons/10000*10).toFixed(0)} oz`},
+    {goal:'Raise Alkalinity 10 ppm',chem:'Baking Soda',amt:`${(gallons/10000*1.4).toFixed(1)} lbs`},
+    {goal:'Lower Alkalinity 10 ppm',chem:'Muriatic Acid',amt:`${(gallons/10000*26).toFixed(0)} oz`},
+    {goal:'Raise Calcium 10 ppm',chem:'Calcium Chloride',amt:`${(gallons/10000*1.25).toFixed(1)} lbs`},
+    {goal:'Raise CYA 10 ppm',chem:'Cyanuric Acid',amt:`${(gallons/10000*1.3).toFixed(1)} lbs`},
+    {goal:'Shock (1x)',chem:'Cal-Hypo Shock',amt:`${Math.max(1,Math.round(gallons/10000))} bag${gallons>10000?'s':''}`},
+  ];
+  if(isSalt) doses.push({goal:'Raise Salt 100 ppm',chem:'Pool Salt',amt:`${(gallons/10000*8.3).toFixed(0)} lbs`});
+  return `
+    <div class="chapter-hdr"><div class="chapter-tag">💊 Dosing</div><div class="chapter-title">Dosing Guide</div><div class="chapter-sub">For your ${gallons.toLocaleString()}-gallon pool</div></div>
+    <div class="info-card">
+      <div class="dose-table">
+        <div class="dose-hdr"><span>Goal / Chemical</span><span style="text-align:right">Amount</span></div>
+        ${doses.map(d=>`
+          <div class="dose-row">
+            <div><div class="dose-goal">${d.goal}</div><div class="dose-chem">${d.chem}</div></div>
+            <div class="dose-amt">${d.amt}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="info-box info-box-warn" style="margin-top:12px">
+        <div class="info-box-label warn-label">Important</div>
+        <p>Always add chemicals to water — never add water to chemicals. Add one chemical at a time. Wait at least 15 minutes between adding different chemicals.</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderSeasonal(type){
+  const isOpen=type==='opening';
+  const steps=isOpen?[
+    {step:'Remove & store cover',desc:'Clean and dry your pool cover before storing. Inspect it for damage.'},
+    {step:'Inspect equipment',desc:'Check pump, filter, and all equipment for winter damage before starting.'},
+    {step:'Reinstall equipment',desc:'Reconnect any equipment that was winterized and removed.'},
+    {step:'Fill to proper level',desc:'Water level should be at the middle of the skimmer opening.'},
+    {step:'Start circulation',desc:'Prime the pump and start the system. Check for leaks at all connections.'},
+    {step:'Balance chemistry',desc:'Test and adjust pH, alkalinity, and calcium hardness before adding chlorine.'},
+    {step:'Shock the pool',desc:'Shock with a double dose to oxidize any contaminants from winter.'},
+    {step:'Run filter 24hrs',desc:'Run the filter continuously for 24–48 hours after opening.'},
+  ]:[
+    {step:'Balance chemistry',desc:'Balance pH, alkalinity, and calcium hardness one week before closing.'},
+    {step:'Final shock treatment',desc:'Shock the pool and allow chlorine to return to normal levels.'},
+    {step:'Clean thoroughly',desc:'Brush walls, vacuum floor, and clean waterline tile.'},
+    {step:'Lower water level',desc:'Lower water 12–18 inches below the skimmer (varies by region).'},
+    {step:'Blow out lines',desc:'Have a technician blow out and plug all plumbing lines.'},
+    {step:'Winterize equipment',desc:'Drain pump, filter, heater, and all equipment. Add antifreeze if needed.'},
+    {step:'Add winter chemicals',desc:'Add a winterizing chemical kit to prevent algae growth over winter.'},
+    {step:'Install cover',desc:'Install a safety or winter cover securely.'},
+  ];
+  const tag=isOpen?'🌱 Opening':'❄️ Closing';
+  const title=isOpen?'Opening Your Pool':'Closing Your Pool';
+  const sub=isOpen?'Spring startup checklist':'Fall winterization checklist';
+  return `
+    <div class="chapter-hdr"><div class="chapter-tag">${tag}</div><div class="chapter-title">${title}</div><div class="chapter-sub">${sub}</div></div>
+    <div class="info-card">
+      <p style="font-size:13px;color:var(--dkgray);margin-bottom:14px">Tap each step to check it off as you go.</p>
+      <div class="checklist" id="checklist-${type}">
+        ${steps.map((s,i)=>`
+          <div class="check-item" id="ci-${type}-${i}" onclick="toggleCheck('${type}',${i})">
+            <div class="check-num">${i+1}</div>
+            <div class="check-body">
+              <div class="check-step">${s.step}</div>
+              <div class="check-desc">${s.desc}</div>
+            </div>
+            <div class="check-box" id="cb-${type}-${i}"></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function toggleCheck(type,i){
+  const item=document.getElementById(`ci-${type}-${i}`);
+  const box=document.getElementById(`cb-${type}-${i}`);
+  const checked=item.classList.toggle('checked');
+  box.textContent=checked?'✓':'';
+}
+
+function renderTrouble(){
+  const items=[
+    {p:'Green or cloudy water',s:'Test and balance chemistry first. Shock with a heavy dose of chlorine. Run filter 24hrs. Brush walls. If algae persists, use an algaecide and vacuum to waste.'},
+    {p:'Pool not clearing after shock',s:'Check that your filter is clean and running. Verify your pH is between 7.2–7.6 — high pH prevents chlorine from working. Retest after 24 hours.'},
+    {p:'Pump not priming',s:'Check that the strainer basket lid is tight and sealed. Fill the basket with water before starting. Check that suction valves are open. Inspect for air leaks on suction side.'},
+    {p:'Low filter pressure',s:'Check that pump strainer basket is not clogged. Verify all suction valves are fully open. Inspect impeller for blockage.'},
+    {p:'High filter pressure',s:'Time to clean or backwash your filter. Pressure 8–10 PSI above normal startup means the filter is dirty.'},
+    {p:'Pump making noise',s:'A grinding noise may indicate bearing failure. A cavitation sound means a suction-side air leak. Contact your pool technician.'},
+    {p:'Salt cell not producing chlorine',s:'Check salt level first — most common cause. Inspect cell for scale. Check for error codes. Verify water temperature is above 60°F.'},
+    {p:'Heater not heating',s:'Ensure water flow is adequate. Check for error codes. Verify gas supply (for gas heaters). Call a technician for persistent issues.'},
+    {p:'Water level dropping',s:'More than 1 inch per day suggests a leak. Do a bucket test: fill a bucket, place it on a step, mark both water lines — compare pool drop vs. bucket drop after 24 hours.'},
+    {p:'Foamy water',s:'Often caused by algaecides, soaps, or body lotions. Shock the pool and run the filter.'},
+  ];
+  return `
+    <div class="chapter-hdr"><div class="chapter-tag">🛠️ Help</div><div class="chapter-title">Troubleshooting</div><div class="chapter-sub">Common problems and solutions</div></div>
+    <div class="info-card">
+      ${items.map((item,i)=>`
+        <div class="trouble-item">
+          <div class="trouble-hdr" onclick="toggleTrouble(${i})">
+            <span class="trouble-problem">${item.p}</span>
+            <span class="trouble-chevron" id="tc-${i}">▾</span>
+          </div>
+          <div class="trouble-solution" id="ts-${i}">${item.s}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function toggleTrouble(i){
+  document.getElementById('ts-'+i).classList.toggle('open');
+  document.getElementById('tc-'+i).classList.toggle('open');
+}
+
+function renderNotes(){
+  return `
+    <div class="chapter-hdr"><div class="chapter-tag">📝 Notes</div><div class="chapter-title">Things to Remember</div><div class="chapter-sub">Your notes from today's lesson</div></div>
+    <div class="info-card">
+      <p style="font-size:13px;color:var(--dkgray);margin-bottom:16px">Write down anything important from your pool lesson today.</p>
+      <div class="notes-lines">
+        ${Array(18).fill(0).map((_,i)=>`<textarea class="note-line" rows="1" placeholder=""></textarea>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+async function downloadPDF(){
+  if(!data) return;
+  toast('Generating your workbook…');
+  const r=await fetch(`${API}/api/token/${token}/workbook`);
+  const blob=await r.blob();
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`pool-school-workbook.pdf`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+loadData();
+</script>
+</body>
+</html>
